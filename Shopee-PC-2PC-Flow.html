@@ -259,6 +259,23 @@ body.is-postpayment{background:#f5f5f5}.is-postpayment .page{background:transpar
 .cashier-primary-group>.method-item:first-child .method-toggle{align-items:flex-start;align-self:auto}
 .cashier-wallet-copy{padding:0;gap:4px;line-height:24px}
 .cashier-wallet-copy>span:first-child{line-height:24px}
+
+/* Option 1 mirrors the voucher page's stacked sticky action footer. */
+.cashier-layout-bottom .cashier-bottom-bar{bottom:0;padding:16px 24px 20px;border-radius:8px;background:#fff;box-shadow:0 -6px 12px #00000005}
+.cashier-layout-bottom .cashier-bottom-inner{display:flex;flex-direction:column;align-items:stretch;gap:12px;width:100%}
+.cashier-layout-bottom .cashier-bottom-amount{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;align-self:flex-start;gap:8px;text-align:left}
+.cashier-layout-bottom .cashier-bottom-label{font-size:14px;line-height:24px}
+.cashier-layout-bottom .cashier-bottom-value{font-size:16px;line-height:24px;font-weight:400;gap:8px}
+.cashier-layout-bottom .cashier-bottom-pay{width:100%;min-width:0;height:48px;border-radius:6px;font-size:16px}
+@media(max-width:760px){.cashier-layout-bottom .cashier-bottom-bar{bottom:0;padding:14px 16px 16px}.cashier-layout-bottom .cashier-bottom-inner{gap:10px}}
+
+/* Right-side typography follows the cashier reference hierarchy. */
+.page .summary h2,.cashier-side h2{font-size:20px;line-height:24px;font-weight:500}
+.page .summary .row,.cashier-side dt,.cashier-side dd{font-size:14px;line-height:18px;font-weight:400}
+.page .summary .row.total,.page .summary .row.total strong,.cashier-side .cashier-payment-total dt,.cashier-side .cashier-payment-total dd{font-size:20px;line-height:24px;font-weight:500}
+.page .summary .primary,.page .cashier-side .primary{font-size:16px;line-height:20px;font-weight:400}
+.checkout-summary .checkout-offer-text{font-size:14px;line-height:20px}
+.page .summary .summary-note,.checkout-summary>.checkout-agreement p,.cashier-side .cashier-insurance-note{font-size:12px;line-height:18px}
 </style></head><body><div id="app"></div><div id="modal-root"></div><div id="toast" role="status" aria-live="polite"></div><script>/**
  * @license React
  * react.production.min.js
