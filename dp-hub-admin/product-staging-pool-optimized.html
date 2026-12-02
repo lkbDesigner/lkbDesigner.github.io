@@ -291,6 +291,8 @@ mark {
 .actionbar {min-height:64px;padding:16px 24px;display:flex;align-items:center;justify-content:flex-start;gap:16px;}
 .selection-bar {min-height:50px;margin:16px 24px 0;padding:9px 16px;display:flex;align-items:center;justify-content:space-between;gap:16px;background:#fafafa;}
 .actionbar + .selection-bar {margin-top:0;}
+.product-id-copyable .ant-typography-copy {color:#8c8c8c !important;}
+.product-id-copyable .ant-typography-copy:hover {color:#595959 !important;}
 .modal-note {margin-bottom:24px;}
 .selected-products {max-height:120px;overflow:auto;}
 .upload-note {margin-top:16px;}
@@ -1536,7 +1538,7 @@ const menu = [
       });
     };
     const columns=[
-      {title:"Hub Product ID",dataIndex:"id",width:150,fixed:"left",render:v=>h(Typography.Text,{copyable:true},v)},
+      {title:"Hub Product ID",dataIndex:"id",width:150,fixed:"left",render:v=>h(Typography.Text,{copyable:true,className:"product-id-copyable"},v)},
       {title:"Product Name",dataIndex:"name",width:250,ellipsis:true,render:v=>h(Tooltip,{title:v},v)},
       {title:"Provider",dataIndex:"provider",width:150},
       {title:"Hub Category",width:230,render:(_,r)=>h('div',{className:'details'},h(Typography.Text,{strong:true},r.hubL3),h(Typography.Text,{type:'secondary'},r.hubL1+' / '+r.hubL2))},
@@ -1568,7 +1570,7 @@ const menu = [
                 h("div",{className:"filter-actions"},h(Button,{onClick:reset},"Reset"),h(Button,{type:"primary",onClick:search},"Search"))
               )
             ),
-            activeState==="ready"?h("div",{className:"actionbar"},h(Button,{disabled:!selected.length||selectedRows.some(r=>r.createStatus==="Created"),icon:h(I.DownloadOutlined),onClick:()=>downloadBatch(selected.length,lockedCategory)},"Mass Download"),h(Upload,{accept:".csv,.xlsx,.xls",multiple:false,showUploadList:false,beforeUpload:file=>{if(!/\.(csv|xlsx|xls)$/i.test(file.name)){message.error("Choose A CSV Or Excel File");return Upload.LIST_IGNORE;}openBatchVerify();return false;}},h(Button,{type:"primary",ghost:true,icon:h(I.UploadOutlined)},"Mass Upload To DP"))):null,
+            activeState==="ready"?h("div",{className:"actionbar"},h(Tooltip,{title:!selected.length||selectedRows.some(r=>r.createStatus==="Created")?"Select a product first to enable Mass Download.":null},h("span",null,h(Button,{disabled:!selected.length||selectedRows.some(r=>r.createStatus==="Created"),icon:h(I.DownloadOutlined),onClick:()=>downloadBatch(selected.length,lockedCategory)},"Mass Download"))),h(Upload,{accept:".csv,.xlsx,.xls",multiple:false,showUploadList:false,beforeUpload:file=>{if(!/\.(csv|xlsx|xls)$/i.test(file.name)){message.error("Choose A CSV Or Excel File");return Upload.LIST_IGNORE;}openBatchVerify();return false;}},h(Button,{type:"primary",ghost:true,icon:h(I.UploadOutlined)},"Mass Upload To DP"))):null,
             h("div",{className:"selection-bar"},
               h(Space,{direction:"vertical",size:4,style:{minWidth:0}},
                 h(Space,{size:12,wrap:true},
@@ -1576,7 +1578,7 @@ const menu = [
                 ),
                 activeState==="ready"?h(Typography.Text,{type:"secondary"},"Select products with the same DP Sub Product Type for Mass Download."):null
               ),
-              activeState==="need"?h(Button,{type:"primary",disabled:!selected.length,onClick:()=>{openCategoryFor([...selected]);}},"Batch Add DP Category"):selected.length?h(Button,{type:"primary",ghost:true,onClick:()=>setSelected([])},"Clear Selection"):null
+              activeState==="need"?h(Button,{type:"primary",disabled:!selected.length,onClick:()=>{openCategoryFor([...selected]);}},"Batch Add DP Category"):selected.length?h(Button,{type:"primary",ghost:true,style:{backgroundColor:"#fff"},onClick:()=>setSelected([])},"Clear Selection"):null
             ),
             h("div",{className:"table-wrap"},h(Table,{className:"items-table",size:"middle",columns,dataSource:visibleRows,rowSelection:{selectedRowKeys:selected,onChange:(keys)=>{if(activeState==="need"){setSelected(keys);return;}const batch=rows.filter(r=>keys.includes(r.key));const lock=lockedCategory||(batch[0]&&categoryKey(batch[0]));setSelected(batch.filter(r=>categoryKey(r)===lock&&r.createStatus!=="Created").map(r=>r.key));},hideSelectAll:false,columnTitle:originNode=>(activeState==="need"||lockedCategory)?originNode:h(Tooltip,{title:"Select one product first to enable selecting all products in the same category."},h("span",null,h(antd.Checkbox,{disabled:true,"aria-label":"Select all products in the same category"}))),columnWidth:52,getCheckboxProps:r=>({disabled:r.createStatus==="Created"||!sameCategory(r),title:r.createStatus==="Created"?"Created products cannot be selected":!sameCategory(r)?`Only ${lockedCategory} products can be selected together`:""})},scroll:{x:activeState==="ready"?1840:1700},pagination:{current:page,pageSize,onChange:(p,s)=>{setPage(p);setPageSize(s);},total:visibleRows.length,showSizeChanger:true,showQuickJumper:true,showTotal:t=>`total ${t} items`,position:["bottomRight"]}}))
           )),
