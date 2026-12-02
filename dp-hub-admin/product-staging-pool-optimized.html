@@ -1420,7 +1420,7 @@ const menu = [
       quota:row.hubL3==='Data Package'?(row.name.match(/\d+\s*GB/i)?.[0]||''):undefined,
       validityPeriod:row.hubL3==='Data Package'?(/monthly/i.test(row.name)?'30 days':/weekly/i.test(row.name)?'7 days':undefined):undefined
     })));
-    const [activeState,setActiveState]=React.useState("need");
+    const [activeState,setActiveState]=React.useState("ready");
     const [filters,setFilters]=React.useState({});
     const [applied,setApplied]=React.useState({});
     const [selected,setSelected]=React.useState([]);
@@ -1550,18 +1550,13 @@ const menu = [
         r.state==="ready"?h(Button,{type:"link",size:"small",style:{paddingInline:0},disabled:r.createStatus==="Created",onClick:()=>openSingleUpload(r)},"Single Upload To DP"):null
       )}
     ];
-    const stateItems=[
-      {key:"need",label:`Need to add DP Category (${rows.filter(r=>r.state==="need").length})`},
-      {key:"ready",label:`Ready for Creation (${rows.filter(r=>r.state==="ready").length})`}
-    ];
     return h(ConfigProvider,{theme:{token:{colorPrimary:"#1677ff",colorSuccess:"#52c41a",colorWarning:"#faad14",colorError:"#ff4d4f",colorBgLayout:"#f5f5f5",colorBgContainer:"#fff",colorText:"#262626",colorTextSecondary:"#8c8c8c",colorBorderSecondary:"#f0f0f0",borderRadius:4,fontSize:14,controlHeight:32},components:{Menu:{itemHeight:40,itemBg:"#fff",subMenuItemBg:"#fff",itemSelectedBg:"#e6f4ff",itemSelectedColor:"#1677ff"},Table:{headerBg:"#fafafa"}}}},
       h(Layout,{className:"app"},
-        h(Layout.Sider,{className:"sider",theme:"light",width:240,collapsed},h("div",{className:"brand"},h("span",{className:"brand-icon"},h(I.AppstoreOutlined)),collapsed?null:"DP Hub Admin"),h(Menu,{className:"menu",mode:"inline",inlineIndent:16,items:menu,selectedKeys:["product-staging"],openKeys:open,onOpenChange:setOpen})),
+        h(Layout.Sider,{className:"sider",theme:"light",width:240,collapsed},h("div",{className:"brand"},h("span",{className:"brand-icon"},h(I.AppstoreOutlined)),collapsed?null:"DP Hub"),h(Menu,{className:"menu",mode:"inline",inlineIndent:16,items:menu,selectedKeys:["product-staging"],openKeys:open,onOpenChange:setOpen})),
         h(Layout,{className:verifyProducts?"shell verify-shell":"shell"},
           h("header",{className:"topbar"},h("div",{className:"top-left"},h(Button,{type:"text",icon:h(collapsed?I.MenuUnfoldOutlined:I.MenuFoldOutlined),"aria-label":"Toggle navigation",onClick:()=>setCollapsed(!collapsed)}),h(Tag,{className:"env-tag",color:"success",icon:h(I.CloudServerOutlined)},"Non-Live Environment")),h("div",{className:"top-right"},h(Select,{value:"ID",style:{width:112},options:[{value:"ID",label:"ID"}]}),h(Select,{value:"UAT",style:{width:112},options:[{value:"UAT",label:"UAT"}]}),h("span",{className:"identity"},h(I.UserOutlined),"kaibin.liu"))),
           h("section",{className:"page-head"},h(Space,{size:8},verifyProducts?h(Button,{type:"text",icon:h(I.LeftOutlined),"aria-label":"Back To Product Staging Pool",onClick:()=>setVerifyProducts(null)}):null,h("h1",null,verifyProducts?"Batch Verify":"Product Staging Pool"))),
           verifyProducts?h(BatchVerify,{products:verifyProducts,onSubmit:submitVerified,onBack:()=>setVerifyProducts(null)}):h("main",{className:"main"},h("section",{className:"panel"},
-            h(Tabs,{className:"state-tabs",tabBarStyle:{marginBottom:0},activeKey:activeState,onChange:changeState,items:stateItems}),
             h("div",{className:"filter-panel"},
               h("div",{className:"filter-grid"},
                 h(Field,{label:"Hub Product ID",value:value("id"),set:set("id"),onSearch:search}),
