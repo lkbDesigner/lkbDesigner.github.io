@@ -391,6 +391,9 @@ a,.link,.checkout-agreement .link{color:#4080ee}
 
 /* Both order actions sit in a shared white card, retaining their behavior. */
 .order-bottom-action,.order-bottom-action.is-floating,.order-bottom-action.is-completed{background:#fff;border-radius:10px;padding:16px;box-shadow:none}
+
+/* Completed-order repeat action uses neutral ghost styling. */
+.order-bottom-action.is-completed>.secondary,.order-bottom-action.is-completed>.secondary:hover{border-color:#d9d9d9;color:#222;background:transparent}
 </style></head><body><div id="app"></div><div id="modal-root"></div><div id="toast" role="status" aria-live="polite"></div><script>/**
  * @license React
  * react.production.min.js
