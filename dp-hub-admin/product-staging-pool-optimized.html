@@ -1572,12 +1572,11 @@ const menu = [
             h("div",{className:"selection-bar"},
               h(Space,{direction:"vertical",size:4,style:{minWidth:0}},
                 h(Space,{size:12,wrap:true},
-                  h(Typography.Text,null,`${selected.length} Product(s) Selected`),
-                  selected.length?h(Button,{type:"link",onClick:()=>setSelected([])},"Clear Selection"):null
+                  h(Typography.Text,null,`${selected.length} Product(s) Selected`)
                 ),
                 activeState==="ready"?h(Typography.Text,{type:"secondary"},"Select products with the same DP Sub Product Type for Mass Download."):null
               ),
-              activeState==="need"?h(Button,{type:"primary",disabled:!selected.length,onClick:()=>{openCategoryFor([...selected]);}},"Batch Add DP Category"):null
+              activeState==="need"?h(Button,{type:"primary",disabled:!selected.length,onClick:()=>{openCategoryFor([...selected]);}},"Batch Add DP Category"):selected.length?h(Button,{type:"primary",ghost:true,onClick:()=>setSelected([])},"Clear Selection"):null
             ),
             h("div",{className:"table-wrap"},h(Table,{className:"items-table",size:"middle",columns,dataSource:visibleRows,rowSelection:{selectedRowKeys:selected,onChange:(keys)=>{if(activeState==="need"){setSelected(keys);return;}const batch=rows.filter(r=>keys.includes(r.key));const lock=lockedCategory||(batch[0]&&categoryKey(batch[0]));setSelected(batch.filter(r=>categoryKey(r)===lock&&r.createStatus!=="Created").map(r=>r.key));},hideSelectAll:false,columnTitle:originNode=>(activeState==="need"||lockedCategory)?originNode:h(Tooltip,{title:"Select one product first to enable selecting all products in the same category."},h("span",null,h(antd.Checkbox,{disabled:true,"aria-label":"Select all products in the same category"}))),columnWidth:52,getCheckboxProps:r=>({disabled:r.createStatus==="Created"||!sameCategory(r),title:r.createStatus==="Created"?"Created products cannot be selected":!sameCategory(r)?`Only ${lockedCategory} products can be selected together`:""})},scroll:{x:activeState==="ready"?1840:1700},pagination:{current:page,pageSize,onChange:(p,s)=>{setPage(p);setPageSize(s);},total:visibleRows.length,showSizeChanger:true,showQuickJumper:true,showTotal:t=>`total ${t} items`,position:["bottomRight"]}}))
           )),
