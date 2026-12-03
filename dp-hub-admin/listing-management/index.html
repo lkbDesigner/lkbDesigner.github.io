@@ -1453,7 +1453,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
         const downloadTemplate = () => {
           downloadTextFile(
             "mass-add-item-template.csv",
-            "Item ID,Item Name,Provider,Type,Product Type,Sub Product Type,Carrier\n112358,Item 1,Jakarta DC,Evoucher,Gift Card,Digital,Carrier 1\n",
+            "Item ID,Item Name,Provider,L1 Category,L2 Category,L3 Category,Carrier\n112358,Item 1,Jakarta DC,Category 1,Category 2,Category 3,Carrier 1\n",
             "text/csv;charset=utf-8"
           );
           notify("Template downloaded");
@@ -1503,9 +1503,9 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
               },
                 field({ name: "provider", label: "Provider", required: true, options: providers }),
                 h("div", { className: "filter-row" },
-                  field({ name: "type", label: "Type", required: true, options: types }),
-                  field({ name: "productType", label: "Product Type", required: true, options: productTypes, disabled: !values.type }),
-                  field({ name: "subProductType", label: "Sub Product Type", required: true, options: subProductTypes, disabled: !values.productType })
+                  field({ name: "type", label: "L1 Category", required: true, options: types }),
+                  field({ name: "productType", label: "L2 Category", required: true, options: productTypes, disabled: !values.type }),
+                  field({ name: "subProductType", label: "L3 Category", required: true, options: subProductTypes, disabled: !values.productType })
                 ),
                 field({ name: "carrier", label: "Carrier", required: false, options: carriers }),
                 h("div", { className: "download-row" },
@@ -1672,6 +1672,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
         });
         const [generatedItemId, setGeneratedItemId] = React.useState("");
         const generateItemId = () => {
+          if (isAdd && !firstThreeModulesReady) return "";
           const next = String(100000 + Math.floor(Math.random() * 900000));
           setGeneratedItemId(next);
           return next;
@@ -1699,6 +1700,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
         const [expandedLogRow, setExpandedLogRow] = React.useState(null);
         const matching = selectedHub === "517895";
         const baseReady = Boolean((!isAdd || providerId) && productInfoReady);
+        const firstThreeModulesReady = Boolean(baseReady && linked && availablePartners.length > 0);
         const corePropertyReady = ["property1", "property2", "property3", "property4", "property5", "property6"]
           .every(key => editValues[key] !== undefined && editValues[key] !== null && editValues[key] !== "");
         const providerReady = Boolean(!isAdd || providerId);
@@ -1721,6 +1723,11 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
         const productOptions = ["Gift Card", "Mobile Top-up", "Game"];
         const subProductOptions = ["Digital", "Prepaid", "Postpaid"];
         const attrOptions = ["Category1", "Category2", "Category3"];
+        const itemLevelPlaceholderField = label => h(Form.Item, {
+          className: "edit-form-item",
+          style: { marginBottom: 16 },
+          label
+        }, h(Select, { placeholder: "Select", disabled: true, options: [], style: { width: "100%", maxWidth: "100%" } }));
         const selectField = (label, required, options, disabled) => h(Form.Item, {
           className: "edit-form-item",
           style: { marginBottom: 16 },
@@ -1735,8 +1742,12 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
           coreFieldImpact ? h("div", { className: "core-field-warning" }, "The value is matched with Linked Hub Product ID, will result Unlink Hub Product actions") : null
         );
         const save = () => {
-          if (isAdd && !generatedItemId) generateItemId();
           return form.validateFields().then(() => {
+            if (isAdd && !firstThreeModulesReady) {
+              notify("Please complete the first 3 modules before generating Item ID");
+              return;
+            }
+            if (isAdd && !generatedItemId) generateItemId();
             notify(isAdd ? "Item added successfully" : "Saved successfully");
           }).catch(() => {});
         };
@@ -1831,7 +1842,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
                 labelAlign: "right",
                 onValuesChange: (changed, all) => {
                   setEditValues(previous => ({ ...previous, ...all }));
-                  setProductInfoReady(["providerProductCode", "type", "productType", "subProductType", "l1Category", "l2Category", "l3Category"].every(key => all[key] !== undefined && all[key] !== null && all[key] !== ""));
+                  setProductInfoReady(["providerName", "providerProductCode", "type", "productType", "subProductType", "l1Category", "l2Category", "l3Category"].every(key => all[key] !== undefined && all[key] !== null && all[key] !== ""));
                   if (coreFieldImpact && ["property1", "property2", "property3"].some(key => Object.prototype.hasOwnProperty.call(changed, key))) {
                     setCoreFieldsModified(true);
                   }
@@ -1842,11 +1853,20 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
                     h("div", { className: "edit-subtitle" }, "Basic Info"),
                     h("div", { className: "edit-field-row" },
                       isAdd
-                        ? staticField("Item ID", generatedItemId || h(Button, { type: "primary", ghost: true, onClick: generateItemId }, "Add Item ID"))
+                        ? staticField("Item ID", generatedItemId || h(Tooltip, { title: firstThreeModulesReady ? "Generate an Item ID" : "Complete the first 3 modules before generating an Item ID" }, h(Button, { type: "primary", ghost: true, disabled: !firstThreeModulesReady, onClick: generateItemId }, "Add Item ID")))
                         : staticField("Item ID", item.item),
                       h(Form.Item, { className: "edit-form-item", style: { marginBottom: 16 }, label: "Item Name", name: "itemName" }, h(Input, { disabled: isDetail, style: { width: "100%", maxWidth: "100%" } }))
                     ),
-                    h("div", { className: "edit-subtitle" }, "Product Info"),
+                    h("div", { className: "edit-subtitle" }, "Category Info"),
+                    h("div", { className: "edit-field-row" },
+                      selectField("Type", true, typeOptions),
+                      selectField("Product Type", true, productOptions),
+                      selectField("Sub Product Type", false, subProductOptions),
+                      selectField("L1 Category", true, attrOptions),
+                      selectField("L2 Category", true, attrOptions),
+                      selectField("L3 Category", true, attrOptions)
+                    ),
+                    h("div", { className: "edit-subtitle" }, "Item Level Info"),
                     h("div", { className: "edit-field-row" },
                       isAdd
                         ? h(Form.Item, {
@@ -1872,12 +1892,9 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
                         ? staticField("Provider ID", providerId || "-")
                         : staticField("Provider ID", h(Button, { type: "link", className: "link-button" }, item.providerId)),
                       h(Form.Item, { className: "edit-form-item", style: { marginBottom: 16 }, label: "Provider Product Code", name: "providerProductCode", required: true, rules: !isDetail ? [{ required: true, message: "Please input Provider Product Code" }] : undefined }, h(Input, { disabled: isDetail, placeholder: "Input", style: { width: "100%", maxWidth: "100%" } })),
-                      selectField("Type", true, typeOptions),
-                      selectField("Product Type", true, productOptions),
-                      selectField("Sub Product Type", true, subProductOptions),
-                      selectField("L1 Category", true, attrOptions),
-                      selectField("L2 Category", true, attrOptions),
-                      selectField("L3 Category", true, attrOptions)
+                      itemLevelPlaceholderField("Attribute 1"),
+                      itemLevelPlaceholderField("Attribute 2"),
+                      itemLevelPlaceholderField("Attribute 3")
                     )
                   ),
                   h("div", { className: "form-column" },
@@ -1941,7 +1958,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
                       disabled: !clearingRuleReady,
                       onClick: () => {}
                     }, "Change/Add Clearing Rule"),
-                    !clearingRuleReady && h(Tooltip, { title: "Please complete Item Basic Module before editing." },
+                    !clearingRuleReady && h(Tooltip, { title: "Please save the previous 3 module and get an valid item ID first." },
                       h(I.QuestionCircleOutlined, { className: "clearing-rule-help", "aria-label": "Clearing Rule editing help" })
                     )
                   ),
