@@ -1322,12 +1322,6 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
           )
         )
       ),
-      h('div', { style: { padding: '16px 24px 0' } },
-        h(Alert, {
-          type: 'warning',
-          message: 'Flight → Hotel reuses the existing hotel module. OTA → eSIM stays in its existing flow. Select one target category only.'
-        })
-      ),
       readOnly ? null : h('div', { className: 'download-bar' },
         h(Button, { type: 'primary', icon: h(I.PlusOutlined), onClick: () => openEditor() }, 'Add Category')
       ),
@@ -1408,7 +1402,6 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
                 editor?.row
                   ? h(Form.Item, { label: 'Source Order Category' }, h(Text, null, source))
                   : h(Form.Item, { label: 'Source Order Category', name: 'source',
-                      extra: 'Select an existing DP category that does not have a mapping yet.',
                       rules: [{ required: true, message: 'Select a source order category.' }] },
                       h(Select, { placeholder: 'Select a source order category', options: sourceGroups,
                         onChange: () => { setError(''); form.setFields([{ name: 'target', value: undefined, errors: [], touched: false }]); } })
