@@ -49,3 +49,9 @@ Date: 2026-11-17
 Static website: [https://lkbdesigner.github.io/dp-hub-admin/th-promo-tag-configurable-text/](https://lkbdesigner.github.io/dp-hub-admin/th-promo-tag-configurable-text/)
 
 Date: 2026-11-23
+
+## [DP Hub Admin] Cross-sell Banner
+
+[Static website](https://lkbdesigner.github.io/dp-hub-admin/cross-sell/) · [项目 README](./dp-hub-admin/cross-sell/README.md)
+
+Date: 2026-12-07
