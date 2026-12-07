@@ -305,11 +305,11 @@ mark {
     .category-details-drawer .ant-drawer-body { padding: 24px; }
     .category-details-drawer .ant-table-cell { overflow-wrap: anywhere; vertical-align: top; }
     .category-details-drawer .property-options { margin-top: 8px; padding: 0; border: 0; background: transparent; }
-    .standard-category-section { margin-top: 32px; }
-    .standard-category-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 4px; }
-    .standard-category-header h2 { margin: 0; font-size: 16px; font-weight: 600; line-height: 24px; }
+    .old-category-section { margin-top: 32px; }
+    .old-category-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 4px; }
+    .old-category-header h2 { margin: 0; font-size: 16px; font-weight: 600; line-height: 24px; }
     .read-only-label { color: #8c8c8c; font-size: 12px; white-space: nowrap; }
-    .standard-category-caption { margin: 0 0 16px; color: #595959; font-size: 13px; line-height: 20px; }
+    .old-category-caption { margin: 0 0 16px; color: #595959; font-size: 13px; line-height: 20px; }
     .demo-placeholder-note { margin: 10px 0 0; color: #8c8c8c; font-size: 12px; line-height: 20px; }
     @media (max-width: 720px) {
       .category-details-drawer .ant-drawer-body { padding: 20px 16px; }
@@ -1108,14 +1108,9 @@ const h = React.createElement;
       }));
     }
 
-    // Illustrative category associations only. Actual definitions are pending.
-    function buildStandardCategoryRows(record) {
-      const prefix = [record.l1, record.l2, record.l3].join('/');
-      return [
-        { key: prefix + '/a', l1: 'Example L1', l2: 'Example L2', l3: 'Example L3 A' },
-        { key: prefix + '/b', l1: 'Example L1', l2: 'Example L2', l3: 'Example L3 B' }
-      ];
-    }
+    const oldCategoryRows = [
+      { key: 'example', l1: 'Example L1', l2: 'Example L2', l3: 'Example L3 A' }
+    ];
 
     function App() {
       const [collapsed, setCollapsed] = React.useState(false);
@@ -1126,7 +1121,6 @@ const h = React.createElement;
       const groups = React.useMemo(() => filterHierarchy(hierarchy, filters), [filters]);
       const treeRows = React.useMemo(() => flattenHierarchyAsTree(groups), [groups]);
       const detailRows = React.useMemo(() => detailRecord ? buildPropertyDetails(detailRecord) : [], [detailRecord]);
-      const standardCategoryRows = React.useMemo(() => detailRecord ? buildStandardCategoryRows(detailRecord) : [], [detailRecord]);
       const detailColumns = [
         { title: 'Attribute', dataIndex: 'property', width: '23%' },
         { title: 'Data Source', dataIndex: 'type', width: '32%', render: (value, record) => h('div', null, [
@@ -1135,15 +1129,16 @@ const h = React.createElement;
         ]) },
         { title: 'Description', dataIndex: 'description' }
       ];
-      const standardCategoryColumns = [
-        { title: 'L1 Category', dataIndex: 'l1', width: '33%' },
-        { title: 'L2 Category', dataIndex: 'l2', width: '33%' },
-        { title: 'L3 Category', dataIndex: 'l3' }
+      const categoryLabels = { l1: 'L1 Category', l2: 'L2 Category', l3: 'L3 Category' };
+      const oldCategoryColumns = [
+        { title: 'Type', dataIndex: 'l1', width: '33%' },
+        { title: 'Product Type', dataIndex: 'l2', width: '33%' },
+        { title: 'Sub Product Type', dataIndex: 'l3' }
       ];
       const treeColumns = [
-        { title: 'Type', dataIndex: 'l1', width: '24%', onHeaderCell: () => ({ style: { paddingLeft: 24 } }), onCell: record => ({ rowSpan: record.l1RowSpan, style: { paddingLeft: 24 } }), render: (value, record) => record.l1RowSpan ? h('div', { className: 'type-cell' }, value) : null },
-        { title: 'Product Type', dataIndex: 'l2', width: '24%', onCell: record => ({ rowSpan: record.l2RowSpan }), render: (value, record) => record.l2RowSpan ? h('span', { className: 'product-type' }, value) : null },
-        { title: 'Sub Product Type', dataIndex: 'l3Name', width: '42%', render: value => value ? h('span', { className: 'subtype-list' }, value) : h('span', { className: 'empty-value' }, '—') },
+        { title: categoryLabels.l1, dataIndex: 'l1', width: '24%', onHeaderCell: () => ({ style: { paddingLeft: 24 } }), onCell: record => ({ rowSpan: record.l1RowSpan, style: { paddingLeft: 24 } }), render: (value, record) => record.l1RowSpan ? h('div', { className: 'type-cell' }, value) : null },
+        { title: categoryLabels.l2, dataIndex: 'l2', width: '24%', onCell: record => ({ rowSpan: record.l2RowSpan }), render: (value, record) => record.l2RowSpan ? h('span', { className: 'product-type' }, value) : null },
+        { title: categoryLabels.l3, dataIndex: 'l3Name', width: '42%', render: value => value ? h('span', { className: 'subtype-list' }, value) : h('span', { className: 'empty-value' }, '—') },
         { title: 'Action', key: 'action', width: '10%', render: (_, record) => record.l3Name ? h(Button, {
           type: 'link',
           size: 'small',
@@ -1181,18 +1176,18 @@ const h = React.createElement;
             h('h1', { className: 'page-title', key: 'title' }, 'Category Management')
           ]),
           h(Layout.Content, { className: 'page-content', key: 'content' }, h('div', { className: 'content-card' }, [
-            h('section', { className: 'filter-panel', 'aria-label': 'Type filters', key: 'filters' }, h('form', { className: 'filter-grid', onSubmit: submitSearch }, [
+            h('section', { className: 'filter-panel', 'aria-label': 'Category filters', key: 'filters' }, h('form', { className: 'filter-grid', onSubmit: submitSearch }, [
               h('label', { className: 'filter-control', key: 'l1' }, [
-                h('span', { className: 'filter-label', key: 'label' }, 'Type'),
-                h('span', { className: 'filter-value', key: 'value' }, h(Select, { value: draftFilters.l1 || undefined, options: typeOptions, placeholder: 'Select', allowClear: true, showSearch: true, filterOption: fuzzyFilterOption, onChange: value => updateDraftFilter('l1', value || ''), 'aria-label': 'Type' }))
+                h('span', { className: 'filter-label', key: 'label' }, categoryLabels.l1),
+                h('span', { className: 'filter-value', key: 'value' }, h(Select, { value: draftFilters.l1 || undefined, options: typeOptions, placeholder: 'Select', allowClear: true, showSearch: true, filterOption: fuzzyFilterOption, onChange: value => updateDraftFilter('l1', value || ''), 'aria-label': categoryLabels.l1 }))
               ]),
               h('label', { className: 'filter-control', key: 'l2' }, [
-                h('span', { className: 'filter-label', key: 'label' }, 'Product Type'),
-                h('span', { className: 'filter-value', key: 'value' }, h(Select, { value: draftFilters.l2 || undefined, options: productTypeOptions, placeholder: 'Select', allowClear: true, showSearch: true, filterOption: fuzzyFilterOption, onChange: value => updateDraftFilter('l2', value || ''), 'aria-label': 'Product Type' }))
+                h('span', { className: 'filter-label', key: 'label' }, categoryLabels.l2),
+                h('span', { className: 'filter-value', key: 'value' }, h(Select, { value: draftFilters.l2 || undefined, options: productTypeOptions, placeholder: 'Select', allowClear: true, showSearch: true, filterOption: fuzzyFilterOption, onChange: value => updateDraftFilter('l2', value || ''), 'aria-label': categoryLabels.l2 }))
               ]),
               h('label', { className: 'filter-control', key: 'l3' }, [
-                h('span', { className: 'filter-label', key: 'label' }, 'Sub Product Type'),
-                h('span', { className: 'filter-value', key: 'value' }, h(Select, { value: draftFilters.l3 || undefined, options: subProductTypeOptions, placeholder: 'Select', allowClear: true, showSearch: true, filterOption: fuzzyFilterOption, onChange: value => updateDraftFilter('l3', value || ''), 'aria-label': 'Sub Product Type' }))
+                h('span', { className: 'filter-label', key: 'label' }, categoryLabels.l3),
+                h('span', { className: 'filter-value', key: 'value' }, h(Select, { value: draftFilters.l3 || undefined, options: subProductTypeOptions, placeholder: 'Select', allowClear: true, showSearch: true, filterOption: fuzzyFilterOption, onChange: value => updateDraftFilter('l3', value || ''), 'aria-label': categoryLabels.l3 }))
               ]),
               h('div', { className: 'filter-actions', key: 'actions' }, [
                 h(Button, { key: 'reset', icon: icon('ReloadOutlined'), onClick: resetSearch }, 'Reset'),
@@ -1211,7 +1206,7 @@ const h = React.createElement;
                     showTotal: total => 'total ' + total + ' items',
                     position: ['bottomRight']
                   },
-                  locale: { emptyText: h(Empty, { image: Empty.PRESENTED_IMAGE_SIMPLE, description: 'No matching Types found.' }) }
+                  locale: { emptyText: h(Empty, { image: Empty.PRESENTED_IMAGE_SIMPLE, description: 'No matching categories found.' }) }
                 })
               )
             ])
@@ -1219,7 +1214,7 @@ const h = React.createElement;
         ]),
         h(Drawer, {
           key: 'l3-details',
-          title: 'Sub Product Type Details',
+          title: categoryLabels.l3 + ' Details',
           width: 960,
           className: 'category-details-drawer',
           open: Boolean(detailRecord),
@@ -1232,9 +1227,9 @@ const h = React.createElement;
             size: 'middle',
             column: 3,
             items: [
-              { key: 'type', label: 'Type', children: detailRecord.l1 },
-              { key: 'product-type', label: 'Product Type', children: detailRecord.l2 },
-              { key: 'sub-product-type', label: 'Sub Product Type', children: detailRecord.l3 }
+              { key: 'type', label: categoryLabels.l1, children: detailRecord.l1 },
+              { key: 'product-type', label: categoryLabels.l2, children: detailRecord.l2 },
+              { key: 'sub-product-type', label: categoryLabels.l3, children: detailRecord.l3 }
             ]
           }),
           h(Table, {
@@ -1249,21 +1244,21 @@ const h = React.createElement;
           }),
           h('section', {
             key: 'standard-categories',
-            className: 'standard-category-section',
-            'aria-labelledby': 'standard-category-title'
+            className: 'old-category-section',
+            'aria-labelledby': 'old-category-title'
           }, [
-            h('div', { className: 'standard-category-header', key: 'header' }, [
-              h('h2', { id: 'standard-category-title', key: 'title' }, 'Standard Category Mapping'),
+            h('div', { className: 'old-category-header', key: 'header' }, [
+              h('h2', { id: 'old-category-title', key: 'title' }, 'Old Category Mapping'),
               h('span', { className: 'read-only-label', key: 'read-only' }, 'Read-only')
             ]),
-            h('p', { className: 'standard-category-caption', key: 'caption' }, 'Available standard categories for this legacy category'),
+            h('p', { className: 'old-category-caption', key: 'caption' }, 'Previous category for this L3 category'),
             h(Table, {
               key: 'table',
-              className: 'standard-category-table',
+              className: 'old-category-table',
               size: 'middle',
               bordered: true,
-              columns: standardCategoryColumns,
-              dataSource: standardCategoryRows,
+              columns: oldCategoryColumns,
+              dataSource: oldCategoryRows,
               pagination: false,
               tableLayout: 'fixed'
             }),
