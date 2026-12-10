@@ -1,8 +1,8 @@
-# DP Hub Admin · Cross-sell Banner
+# DP Hub Admin · Cross Sell Management
 
 [打开 GitHub Pages 原型](https://lkbdesigner.github.io/dp-hub-admin/cross-sell/)
 
-Cross-sell Banner 是管理订单详情页品类推荐关系的交互原型，涵盖 3.8 映射列表和 3.9 新增品类映射。
+Cross Sell Management 是管理订单详情页品类推荐关系的交互原型，涵盖 3.8 映射列表和 3.9 新增品类映射。
 
 ## 使用方式
 

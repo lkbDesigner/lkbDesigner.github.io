@@ -50,7 +50,7 @@ Static website: [https://lkbdesigner.github.io/dp-hub-admin/th-promo-tag-configu
 
 Date: 2026-11-23
 
-## [DP Hub Admin] Cross-sell Banner
+## [DP Hub Admin] Cross Sell Management
 
 [Static website](https://lkbdesigner.github.io/dp-hub-admin/cross-sell/) · [项目 README](./dp-hub-admin/cross-sell/README.md)
 
